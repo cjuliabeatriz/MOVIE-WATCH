@@ -22,7 +22,7 @@ form.addEventListener('submit', async (evento) => {
     btn.textContent = 'Criando...';
 
     try {
-        const resposta = await fetch('http://localhost:8081/api/auth/register', {
+        const resposta = await fetch(`${window.API_BASE || 'http://localhost:8081/api'}/auth/register`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

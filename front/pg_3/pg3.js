@@ -37,10 +37,11 @@ async function renderizarFavorito(fav) {
     let nome = 'Filme #' + movieId;
 
     try {
-        const resp = await fetch(`https://v3-cinemeta.strem.io/catalog/movie/top/${movieId}.json`);
+        // Usar endpoint META (filme específico), não catálogo
+        const resp = await fetch(`https://v3-cinemeta.strem.io/meta/movie/${movieId}.json`);
         if (resp.ok) {
             const dados = await resp.json();
-            const filme = dados.metas && dados.metas[0];
+            const filme = dados.meta;
             if (filme) {
                 poster = filme.poster || poster;
                 nome = filme.name || nome;

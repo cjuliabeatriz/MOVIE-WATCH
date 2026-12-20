@@ -1,8 +1,6 @@
 package com.moviewatch.movie_watch_backend.security;
 
 import com.moviewatch.movie_watch_backend.config.MovieWatchProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -10,7 +8,6 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Optional;
@@ -23,7 +20,6 @@ import java.util.Optional;
 @Service
 public class TokenService {
 
-    private static final Logger log = LoggerFactory.getLogger(TokenService.class);
     private static final String ALGORITHM = "HmacSHA256";
 
     private final byte[] secret;
@@ -33,16 +29,22 @@ public class TokenService {
         String configured = properties.getSecurity().getTokenSecret();
 
         if (configured == null || configured.isBlank()) {
-            byte[] randomSecret = new byte[32];
-            new SecureRandom().nextBytes(randomSecret);
-            this.secret = randomSecret;
-
-            log.warn("Segredo de token nao configurado. Um segredo aleatorio foi gerado; "
-                    + "os tokens deixarao de valer apos reiniciar a aplicacao.");
-        } else {
-            this.secret = configured.getBytes(StandardCharsets.UTF_8);
+            throw new IllegalStateException(
+                "MOVIEWATCH_SECURITY_TOKEN_SECRET nao configurado. "
+                + "Defina a variavel de ambiente MOVIEWATCH_SECURITY_TOKEN_SECRET "
+                + "com um segredo forte antes de iniciar a aplicacao."
+            );
         }
 
+        byte[] secretBytes = configured.getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < 32) {
+            throw new IllegalStateException(
+                "MOVIEWATCH_SECURITY_TOKEN_SECRET insuficiente. "
+                + "O segredo deve conter pelo menos 32 bytes de material criptografico."
+            );
+        }
+
+        this.secret = secretBytes;
         this.expirationSeconds = Math.max(1L, properties.getSecurity().getTokenExpirationMinutes() * 60L);
     }
 

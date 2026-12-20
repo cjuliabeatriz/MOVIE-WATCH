@@ -23,7 +23,12 @@
                 <img id="poster_filme" class="poster-banner" alt="Cartaz do filme">
             </div>
             <div class="banner-direita">
-                <h1 id="nome_filme" class="titulo-filme"></h1>
+                <div class="titulo-favorito">
+                    <h1 id="nome_filme" class="titulo-filme"></h1>
+                    <button class="btn-favorito" id="btn_favorito" title="Adicionar aos favoritos" aria-label="Adicionar aos favoritos">
+                        <i class="fa-regular fa-star"></i>
+                    </button>
+                </div>
                 <div class="linha-info">
                     <span id="ano_filme" class="ano-filme"></span>
                     <span class="separador">·</span>
@@ -79,6 +84,7 @@
         MOVIE WATCH &bull; Descubra seu próximo filme favorito
     </footer>
 
+    <script src="../_shared/auth.js"></script>
     <script src="descricao.js"></script>
 </body>
 

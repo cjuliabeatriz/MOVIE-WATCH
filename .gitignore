@@ -35,7 +35,9 @@ Thumbs.db
 
 # Environment / secrets
 application.properties
+application-prod.properties
 !src/main/resources/application.properties.example
+docker-compose.override.yml
 
 # Postman
 .postman/

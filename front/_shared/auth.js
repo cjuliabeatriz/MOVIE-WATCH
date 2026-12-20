@@ -1,5 +1,10 @@
-// API base URL do backend Spring Boot
-const API_BASE = 'http://localhost:8081/api';
+// API base URL do backend Spring Boot.
+// Pode ser sobrescrito definindo window.__API_BASE__ antes deste script carregar.
+// Exemplo: <script>window.__API_BASE__ = 'https://api.meudominio.com/api';</script>
+const API_BASE = (typeof window !== 'undefined' && window.__API_BASE__) || 'http://localhost:8081/api';
+if (typeof window !== 'undefined') {
+    window.API_BASE = API_BASE;
+}
 
 // Chave usada no localStorage para guardar o token JWT
 const TOKEN_KEY = 'moviewatch_token';

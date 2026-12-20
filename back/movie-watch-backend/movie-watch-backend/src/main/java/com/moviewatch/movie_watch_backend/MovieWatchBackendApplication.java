@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 // Classe principal da aplicação.
 // @ConfigurationPropertiesScan habilita a leitura de MovieWatchProperties.
-@SpringBootApplicationfc
+@SpringBootApplication
 @ConfigurationPropertiesScan
 public class MovieWatchBackendApplication {
 

@@ -124,10 +124,18 @@ body {
     background: var(--cor-superficie);
 }
 
-.banner-direita {
+ .banner-direita {
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+.titulo-favorito {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .titulo-filme {
@@ -137,6 +145,49 @@ body {
     color: var(--branco);
     line-height: 1.15;
     margin-bottom: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.btn-favorito {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    background: rgba(20, 27, 45, 0.8);
+    backdrop-filter: blur(8px);
+    color: var(--cor-texto-secundario);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+.btn-favorito:hover {
+    background: rgba(112, 40, 180, 0.25);
+    border-color: var(--cor-acento);
+    transform: scale(1.05);
+}
+
+.btn-favorito:active {
+    transform: scale(0.95);
+}
+
+.btn-favorito i {
+    transition: all 0.2s ease;
+}
+
+.btn-favorito .fa-solid {
+    color: #ffc107;
+    text-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
+}
+
+.btn-favorito .fa-regular:hover {
+    color: var(--cor-acento);
 }
 
 .linha-info {
@@ -393,7 +444,7 @@ body {
     gap: 16px;
 }
 
-.comentario-item {
+ .comentario-item {
     background: var(--cor-superficie);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
@@ -403,14 +454,15 @@ body {
     gap: 8px;
 }
 
-.comentario-header {
+.comentario-cabecalho {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: flex-start;
     gap: 12px;
 }
 
-.comentario-usuario {
+.comentario-autor {
     font-family: 'Montserrat', sans-serif;
     font-weight: 600;
     color: var(--branco);
@@ -423,10 +475,25 @@ body {
     font-family: 'Montserrat', sans-serif;
 }
 
-.comentario-conteudo {
+.comentario-nota {
+    color: #ffc107;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+}
+
+.comentario-texto {
     color: var(--cor-texto-secundario);
     font-size: 0.95rem;
-    line-height: 1.5;
+    line-height: 1.6;
+}
+
+.comentarios-carregando,
+.comentarios-erro {
+    color: rgba(184, 194, 217, 0.6);
+    font-size: 0.95rem;
+    font-style: italic;
+    text-align: center;
+    padding: 24px 0;
 }
 
 .comentarios-vazio {
@@ -447,7 +514,7 @@ body {
 }
 
 /* ===== RESPONSIVO ===== */
-@media (max-width: 900px) {
+ @media (max-width: 900px) {
     .banner {
         height: auto;
         min-height: 640px;
@@ -466,9 +533,13 @@ body {
         justify-self: center;
     }
 
+    .titulo-favorito {
+        justify-content: center;
+        text-align: center;
+    }
+
     .titulo-filme {
         font-size: 2rem;
-        text-align: center;
     }
 
     .linha-info {
@@ -501,6 +572,16 @@ body {
 
     .generos-container {
         justify-content: flex-start;
+    }
+
+    .titulo-favorito {
+        justify-content: center;
+    }
+
+    .btn-favorito {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
     }
 }
 

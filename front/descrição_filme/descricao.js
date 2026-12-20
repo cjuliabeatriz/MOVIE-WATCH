@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api';
+const API_URL = 'http://localhost:8081/api';
 // Pega o ID do filme que veio na URL (ex: .../descrição.html?id=tt0111161)
 const parametros = new URLSearchParams(window.location.search);
 const idFilme = parametros.get("id");
@@ -19,6 +19,8 @@ const elRuntime = document.getElementById("runtime_filme");
 const elComentarioTexto = document.getElementById("comentario_texto");
 const elBtnPublicar = document.getElementById("btn_publicar");
 const elComentariosLista = document.getElementById("comentarios_lista");
+const elBtnFavorito = document.getElementById("btn_favorito");
+const elFavoritoIcon = elBtnFavorito ? elBtnFavorito.querySelector("i") : null;
 
 const IMG_FALLBACK = "https://via.placeholder.com/300x450?text=Sem+imagem";
 const MSG_INDISPONIVEL = "Não disponível";
@@ -120,28 +122,9 @@ function preencherPagina(filme) {
         elElenco.textContent = elencoTexto;
     }
 
-    async function buscarComentarios() {
-    try {
-        console.log("ID do filme:", idFilme);
-        const resposta = await fetch(
-            `${API_URL}/reviews/movie/${encodeURIComponent(idFilme)}`
-        );
-
-        if (!resposta.ok) {
-            throw new Error(`Erro HTTP: ${resposta.status}`);
-        }
-
-        const comentarios = await resposta.json();
-
-        console.log("Comentários recebidos:", comentarios);
-
-    } catch (erro) {
-        console.error("Erro ao buscar comentários:", erro);
-    }
-}
-    // Inicializa seção de comentários
+    // Inicializa funcionalidades que precisam de autenticação
+    inicializarFavorito();
     inicializarComentarios();
-    buscarComentarios();
 
     // Data de lançamento formatada (fallback para ano)
     if (elReleased) {
@@ -152,6 +135,209 @@ function preencherPagina(filme) {
     // Duração
     if (elRuntime) {
         elRuntime.textContent = filme.runtime ? `${filme.runtime}` : MSG_INDISPONIVEL;
+    }
+}
+
+/* ---- Favoritos (estrela clicável) ---- */
+async function inicializarFavorito() {
+    if (!elBtnFavorito || !elFavoritoIcon) return;
+
+    // Verifica se usuário está autenticado
+    if (!estaAutenticado()) {
+        elBtnFavorito.style.display = "none";
+        return;
+    }
+
+    elBtnFavorito.style.display = "flex";
+
+    // Desabilita até verificar estado
+    elBtnFavorito.disabled = true;
+    elFavoritoIcon.classList.remove("fa-solid");
+    elFavoritoIcon.classList.add("fa-regular");
+    elBtnFavorito.title = "Carregando...";
+
+    // Verifica se já está nos favoritos
+    await verificarFavorito();
+
+    // Habilita após verificação
+    elBtnFavorito.disabled = false;
+
+    // Click para alternar favorito
+    elBtnFavorito.addEventListener("click", async () => {
+        if (elBtnFavorito.disabled) return;
+        elBtnFavorito.disabled = true;
+
+        const isFavorito = elFavoritoIcon.classList.contains("fa-solid");
+
+        try {
+            if (isFavorito) {
+                // Remover dos favoritos
+                const resp = await apiFetch(`/favorites/${encodeURIComponent(idFilme)}`, {
+                    method: "DELETE"
+                });
+                if (resp.ok) {
+                    elFavoritoIcon.classList.replace("fa-solid", "fa-regular");
+                    elBtnFavorito.title = "Adicionar aos favoritos";
+                    console.log("Removido dos favoritos:", idFilme);
+                } else {
+                    const erro = await resp.json();
+                    alert(erro.message || "Erro ao remover dos favoritos.");
+                }
+            } else {
+                // Adicionar aos favoritos
+                const resp = await apiFetch("/favorites", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ movieId: idFilme })
+                });
+                if (resp.ok) {
+                    elFavoritoIcon.classList.replace("fa-regular", "fa-solid");
+                    elBtnFavorito.title = "Remover dos favoritos";
+                    console.log("Adicionado aos favoritos:", idFilme);
+                } else if (resp.status === 409 || resp.status === 400) {
+                    // Já existe (conflito) -> trata como se já fosse favorito
+                    console.log("Filme já favoritado (conflito), sincronizando UI");
+                    elFavoritoIcon.classList.replace("fa-regular", "fa-solid");
+                    elBtnFavorito.title = "Remover dos favoritos";
+                } else {
+                    const erro = await resp.json();
+                    alert(erro.message || "Erro ao adicionar aos favoritos.");
+                }
+            }
+        } catch (e) {
+            console.error("Erro ao alternar favorito:", e);
+            alert("Não foi possível atualizar favoritos. Verifique sua conexão.");
+        } finally {
+            elBtnFavorito.disabled = false;
+        }
+    });
+}
+
+async function verificarFavorito() {
+    try {
+        console.log("Verificando favorito para:", idFilme);
+        const resp = await apiFetch(`/favorites/${encodeURIComponent(idFilme)}/exists`);
+        console.log("Resposta exists:", resp.status, resp.ok);
+        if (resp.ok) {
+            const data = await resp.json();
+            console.log("Dados favorito:", data);
+            // Backend retorna { favorited: true } ou { exists: true }
+            const isFav = data.favorited === true || data.exists === true;
+            if (isFav) {
+                elFavoritoIcon.classList.replace("fa-regular", "fa-solid");
+                elBtnFavorito.title = "Remover dos favoritos";
+                console.log("✅ Filme ESTÁ nos favoritos");
+            } else {
+                elFavoritoIcon.classList.replace("fa-solid", "fa-regular");
+                elBtnFavorito.title = "Adicionar aos favoritos";
+                console.log("❌ Filme NÃO está nos favoritos");
+            }
+        }
+    } catch (e) {
+        console.warn("Não foi possível verificar favorito:", e);
+        // Em caso de erro, assume não favoritado
+        elFavoritoIcon.classList.replace("fa-solid", "fa-regular");
+        elBtnFavorito.title = "Adicionar aos favoritos";
+    }
+}
+
+/* ---- Comentários (Reviews) ---- */
+async function inicializarComentarios() {
+    if (!elComentarioTexto || !elBtnPublicar || !elComentariosLista) return;
+
+    // Carregar comentários existentes
+    await carregarComentarios();
+
+    // Configurar formulário
+    if (!estaAutenticado()) {
+        elComentarioTexto.disabled = true;
+        elComentarioTexto.placeholder = "Faça login para comentar.";
+        elBtnPublicar.disabled = true;
+        elBtnPublicar.title = "Faça login para publicar comentários";
+        return;
+    }
+
+    elComentarioTexto.addEventListener("input", () => {
+        elBtnPublicar.disabled = elComentarioTexto.value.trim() === "";
+    });
+    elBtnPublicar.disabled = elComentarioTexto.value.trim() === "";
+
+    elBtnPublicar.addEventListener("click", async () => {
+        const texto = elComentarioTexto.value.trim();
+        if (!texto) return;
+
+        elBtnPublicar.disabled = true;
+        elBtnPublicar.textContent = "Publicando...";
+
+        try {
+            const resp = await apiFetch("/reviews", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    movieId: idFilme,
+                    comment: texto
+                    // rating: null (opcional)
+                })
+            });
+
+            if (resp.ok) {
+                elComentarioTexto.value = "";
+                elBtnPublicar.disabled = true;
+                await carregarComentarios(); // Recarrega lista com novo comentário
+            } else {
+                const erro = await resp.json();
+                alert(erro.message || "Erro ao publicar comentário.");
+            }
+        } catch (e) {
+            console.error("Erro ao publicar comentário:", e);
+            alert("Não foi possível publicar. Verifique sua conexão.");
+        } finally {
+            elBtnPublicar.textContent = "Publicar comentário";
+            elBtnPublicar.disabled = elComentarioTexto.value.trim() === "";
+        }
+    });
+}
+
+async function carregarComentarios() {
+    if (!elComentariosLista) return;
+
+    elComentariosLista.innerHTML = '<p class="comentarios-carregando">Carregando comentários...</p>';
+
+    try {
+        const resp = await fetch(`${window.API_BASE || 'http://localhost:8081/api'}/reviews/movie/${encodeURIComponent(idFilme)}`);
+
+        if (!resp.ok) {
+            throw new Error(`Erro HTTP: ${resp.status}`);
+        }
+
+        const comentarios = await resp.json();
+
+        if (!comentarios || comentarios.length === 0) {
+            elComentariosLista.innerHTML = '<p class="comentarios-vazio">Ainda não há comentários. Seja o primeiro a compartilhar sua opinião!</p>';
+            return;
+        }
+
+        elComentariosLista.innerHTML = "";
+        comentarios.forEach(c => {
+            const div = document.createElement("div");
+            div.className = "comentario-item";
+            const data = new Date(c.createdAt).toLocaleDateString("pt-BR", {
+                day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+            });
+            const estrelas = c.rating ? "★".repeat(c.rating) + "☆".repeat(5 - c.rating) : "";
+            div.innerHTML = `
+                <div class="comentario-cabecalho">
+                    <span class="comentario-autor">${c.userName}</span>
+                    <span class="comentario-data">${data}</span>
+                    ${c.rating ? `<span class="comentario-nota">${estrelas}</span>` : ""}
+                </div>
+                <p class="comentario-texto">${c.comment}</p>
+            `;
+            elComentariosLista.appendChild(div);
+        });
+    } catch (e) {
+        console.error("Erro ao carregar comentários:", e);
+        elComentariosLista.innerHTML = '<p class="comentarios-erro">Erro ao carregar comentários.</p>';
     }
 }
 
@@ -234,28 +420,5 @@ function renderizarElenco(container, elenco) {
         wrapper.appendChild(avatar);
         wrapper.appendChild(nome);
         container.appendChild(wrapper);
-    });
-}
-
-/* ---- Comentários (sem backend, apenas UI) ---- */
-function inicializarComentarios() {
-    if (!elComentarioTexto || !elBtnPublicar || !elComentariosLista) return;
-
-    // Campo permite digitação (já habilitado por padrão no HTML)
-    elComentarioTexto.addEventListener("input", () => {
-        elBtnPublicar.disabled = elComentarioTexto.value.trim() === "";
-    });
-    elBtnPublicar.disabled = elComentarioTexto.value.trim() === "";
-
-    // Botão publicar: sem persistência nesta etapa
-    elBtnPublicar.addEventListener("click", () => {
-        const texto = elComentarioTexto.value.trim();
-        if (!texto) return;
-
-        // Estrutura pronta para futura integração com backend
-        // Por enquanto, apenas limpa o campo e mantém estado vazio
-        elComentarioTexto.value = "";
-        elBtnPublicar.disabled = true;
-        // Não adiciona comentário falso à lista
     });
 }

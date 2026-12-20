@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: moviewatch
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d moviewatch"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Build and run tests
+        working-directory: back/movie-watch-backend/movie-watch-backend
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/moviewatch
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_DDL_AUTO: update
+          MOVIEWATCH_SECURITY_TOKEN_SECRET: ci-test-only-secret-key-not-for-production-use
+          CORS_ALLOWED_ORIGINS: http://localhost:5500
+        run: mvn verify -B -Dspring.profiles.active=test
+
+      - name: Build Docker image
+        working-directory: back/movie-watch-backend/movie-watch-backend
+        run: docker build -t moviewatch-backend:ci .
