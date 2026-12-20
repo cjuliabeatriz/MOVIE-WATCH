@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/pg_1/index.html", "permanent": false }
+  ]
+}
