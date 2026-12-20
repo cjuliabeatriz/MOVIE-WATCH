@@ -1,4 +1,3 @@
-const API_URL = 'http://localhost:8080/api';
 //cria um catalogo onde vai guaradr os filmes em uma lista, por enquanto vazia.
 //vamos guaradr nessa lista os filmes recebidos pela api.
 let filmes = [];

@@ -1,4 +1,3 @@
-const API_URL = 'http://localhost:8081/api';
 // Pega o ID do filme que veio na URL (ex: .../descrição.html?id=tt0111161)
 const parametros = new URLSearchParams(window.location.search);
 const idFilme = parametros.get("id");
@@ -304,7 +303,7 @@ async function carregarComentarios() {
     elComentariosLista.innerHTML = '<p class="comentarios-carregando">Carregando comentários...</p>';
 
     try {
-        const resp = await fetch(`${window.API_BASE || 'http://localhost:8081/api'}/reviews/movie/${encodeURIComponent(idFilme)}`);
+        const resp = await fetch(`${window.API_BASE || 'https://movie-watch-backend.onrender.com/api'}/reviews/movie/${encodeURIComponent(idFilme)}`);
 
         if (!resp.ok) {
             throw new Error(`Erro HTTP: ${resp.status}`);
