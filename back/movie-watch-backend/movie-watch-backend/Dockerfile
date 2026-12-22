@@ -45,7 +45,7 @@ ENV SERVER_PORT=8080 \
     RESET_TOKEN_EXPIRATION_MINUTES="15" \
     EXPOSE_RESET_TOKEN="false" \
     ADMIN_EMAILS="" \
-    CORS_ALLOWED_ORIGINS=""
+    CORS_ALLOWED_ORIGINS="http://localhost:5500,http://127.0.0.1:5500,https://movie-watch-pg1.vercel.app"
 
 # Comando de inicialização usando variáveis de ambiente
 ENTRYPOINT ["sh", "-c", "java -jar app.jar"]
