@@ -19,7 +19,7 @@ form.addEventListener('submit', async (evento) => {
     btn.textContent = 'Entrando...';
 
     try {
-        const resposta = await fetch(`${window.API_BASE || 'http://localhost:8081/api'}/auth/login`, {
+        const resposta = await fetch(`${window.API_BASE || 'https://movie-watch-backend.onrender.com/api'}/auth/login`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
