@@ -1,130 +1,100 @@
-# MOVIE WATCH
+<div align="center">
 
-🎬 **MOVIE WATCH** é um projeto web de busca e exploração de filmes, com uma interface inspirada no universo cinematográfico. Desenvolvido com HTML5, CSS3 e JavaScript no frontend e Spring Boot (Java 21) no backend, com PostgreSQL como banco de dados.
+<img src="front/pg_1/logo.png" alt="Logo do Movie Watch" width="180">
 
-## 📁 Estrutura do Projeto
+# 🎬 Movie Watch
 
-```
-Projeto_filmes/
+Aplicação web para exploração de filmes, favoritos, avaliações e comentários.
+
+### [Acessar a aplicação](https://movie-watch-pg1.vercel.app)
+
+<sub>Backend hospedado em instância gratuita, com tempo de inicialização no primeiro acesso.</sub>
+
+</div>
+
+---
+
+## ✨ Funcionalidades
+
+- 🔎 Catálogo de filmes e busca por título
+- 🏆 Filmes em destaque
+- 🎞️ Página de detalhes de cada filme
+- 👤 Cadastro e login de usuários
+- ❤️ Lista pessoal de favoritos
+- ⭐ Avaliações com nota de 1 a 5
+- 💬 Comentários públicos nas páginas dos filmes
+- 📱 Layout responsivo para desktop e dispositivos móveis
+
+## 🛠️ Tecnologias
+
+| Parte | Tecnologias |
+|---|---|
+| Frontend | HTML5, CSS3 e JavaScript |
+| Backend | Java 21, Spring Boot, Spring Security e Spring Data JPA |
+| Banco de dados | PostgreSQL |
+| Testes | JUnit e Spring Boot Test |
+| Deploy | Vercel, Render e Docker |
+| Integração contínua | GitHub Actions |
+
+## 📁 Estrutura do projeto
+
+```text
+MOVIE-WATCH/
+├── front/                         # Interface web
+│   ├── _shared/                   # Autenticação compartilhada
+│   ├── pg_1/                      # Página inicial
+│   ├── pg_2/                      # Catálogo e busca
+│   ├── pg_3/                      # Favoritos
+│   ├── pg_4/                      # Perfil
+│   ├── pg_5/                      # Cadastro
+│   ├── pg_6/                      # Login
+│   └── descrição_filme/           # Detalhes, nota e comentários
 ├── back/
-│   └── movie-watch-backend/
-│       └── movie-watch-backend/     # Código-fonte do backend Spring Boot
-│           ├── src/
-│           ├── pom.xml
-│           └── Dockerfile
-├── front/
-│   ├── _shared/                     # JavaScript compartilhado (auth.js)
-│   ├── pg_1/                        # Página inicial
-│   ├── pg_2/                        # Catálogo de filmes
-│   ├── pg_3/                        # Favoritos
-│   ├── pg_4/                        # Perfil
-│   ├── pg_5/                        # Cadastro
-│   ├── pg_6/                        # Login
-│   ├── carossel/
-│   └── descrição_filme/             # Detalhes do filme
-├── postman/                         # Coleções de API
-├── arquivos_desnecessarios/         # Builds, IDE, configs locais (não versionar)
-├── docker-compose.yml               # Orquestração backend + PostgreSQL
-├── .github/workflows/ci.yml         # Pipeline de CI/CD
-├── .gitignore
+│   └── movie-watch-backend/       # API em Spring Boot e scripts do banco
+├── postman/                       # Coleções para testes da API
+├── docker-compose.yml             # Backend e PostgreSQL com Docker
 └── README.md
 ```
 
-## 🚀 Como rodar em desenvolvimento
+## 🔐 Segurança
 
-### Backend (Spring Boot)
+- 🔑 Senhas armazenadas como hash BCrypt
+- 🎟️ Autenticação por token Bearer
+- ✅ Validação de nome, e-mail e senha no backend
+- 🗝️ Credenciais configuradas por variáveis de ambiente
+- 🌐 CORS restrito às origens autorizadas do frontend
 
-Pré-requisitos: Java 21, Maven e PostgreSQL rodando localmente.
+## 🚀 Execução local
+
+### 💻 Backend e frontend separados
+
+Pré-requisitos: Java 21, Maven e PostgreSQL.
 
 ```bash
 cd back/movie-watch-backend/movie-watch-backend
-
-# Configure as variáveis de ambiente (exemplo no PowerShell)
-$env:DATABASE_URL="jdbc:postgresql://localhost:2325/moviewatch"
-$env:DB_USERNAME="postgres"
-$env:DB_PASSWORD="sua_senha"
-$env:MOVIEWATCH_SECURITY_TOKEN_SECRET="seu_segredo_aqui"
-
 mvn spring-boot:run
 ```
 
-O backend estará disponível em `http://localhost:8081`.
-
-### Frontend
-
-O frontend é estático (HTML/JS/CSS). Abra qualquer arquivo HTML em um servidor local (ex: Live Server no VS Code) ou diretamente no navegador.
-
-A URL da API é configurável via `window.__API_BASE__` antes do `auth.js` carregar. Exemplo:
-
-```html
-<script>window.__API_BASE__ = 'http://localhost:8081/api';</script>
-<script src="_shared/auth.js"></script>
-```
-
-## 🐳 Deploy com Docker (recomendado)
-
-O projeto inclui `docker-compose.yml` para subir backend + PostgreSQL juntos.
+## 🧪 Testes
 
 ```bash
-# Na raiz do projeto
-docker-compose up -d
+cd back/movie-watch-backend/movie-watch-backend
+mvn test
 ```
 
-### Variáveis de ambiente para produção
+## 🌱 Evoluções futuras
 
-Crie um arquivo `.env` na raiz (não versionar) ou exporte as variáveis:
+- 🤖 IA conversacional de recomendação de filmes, a partir da descrição do tipo de filme procurado
+- 🔐 Verificação em duas etapas
+- 📧 Recuperação e troca de senha por e-mail
+- 📲 Aplicativo Android publicado na Play Store
+- 📱 Refinamento da experiência mobile
+- 🖼️ Capturas de tela e demonstração em vídeo
+- 🧪 Ampliação da cobertura de testes
 
-| Variável | Descrição | Exemplo |
-|---|---|---|
-| `POSTGRES_DB` | Nome do banco | `moviewatch` |
-| `POSTGRES_USER` | Usuário do banco | `postgres` |
-| `POSTGRES_PASSWORD` | Senha do banco | `senha_segura` |
-| `SERVER_PORT` | Porta do backend | `8080` |
-| `DATABASE_URL` | URL JDBC do banco | `jdbc:postgresql://db:5432/moviewatch` |
-| `MOVIEWATCH_SECURITY_TOKEN_SECRET` | Segredo para assinar tokens (HMAC-SHA256, obrigatório, mínimo 32 bytes) | `minha_chave_secreta_muito_longa` |
-| `CORS_ALLOWED_ORIGINS` | Origens permitidas no CORS | `https://meudominio.com` |
-| `ADMIN_EMAILS` | E-mails administrativos | `admin@exemplo.com` |
+## 👩‍💻 Autora
 
-Exemplo de `.env`:
+Julia Beatriz Cocev Stricagnolo
 
-```env
-POSTGRES_DB=moviewatch
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=senha_segura
-SERVER_PORT=8080
-MOVIEWATCH_SECURITY_TOKEN_SECRET=minha_chave_secreta_muito_longa_2024
-CORS_ALLOWED_ORIGINS=https://meudominio.com
-ADMIN_EMAILS=admin@exemplo.com
-```
-
-Depois:
-
-```bash
-docker-compose up -d --build
-```
-
-O backend estará exposto na porta configurada (padrão: 8080) e o PostgreSQL na porta 2325.
-
-## 🔐 Segurança
-
-- `application.properties` e `application-prod.properties` são ignorados pelo git (veja `.gitignore`).
-- Nunca commite senhas, tokens secrets ou credenciais.
-- Use variáveis de ambiente para todos os valores sensíveis.
-- Em produção, defina `MOVIEWATCH_SECURITY_TOKEN_SECRET` com um valor longo e aleatório (mínimo 32 bytes). A aplicação não inicia se o segredo estiver ausente ou insuficiente.
-
-## 🔗 CI/CD
-
-O pipeline GitHub Actions (`.github/workflows/ci.yml`) roda em cada push/PR e:
-1. Faz build do backend com Maven
-2. Executa os testes com PostgreSQL de serviço
-3. Constrói a imagem Docker do backend
-
-## 📋 Checklist de Deploy em Produção
-
-- [ ] Backend rodando com perfil `prod` (`SPRING_PROFILES_ACTIVE=prod`)
-- [ ] `MOVIEWATCH_SECURITY_TOKEN_SECRET` definido
-- [ ] `DATABASE_URL` apontando para banco de produção
-- [ ] `CORS_ALLOWED_ORIGINS` contendo o domínio do frontend
-- [ ] Frontend hospedado em servidor estático (Vercel, Netlify, GitHub Pages, Nginx)
-- [ ] `window.__API_BASE__` configurado com a URL da API de produção
-- [ ] HTTPS habilitado em ambos os serviços
+- GitHub: [@cjuliabeatriz](https://github.com/cjuliabeatriz)
+- LinkedIn: [Julia Beatriz Cocev Stricagnolo](https://www.linkedin.com/in/julia-beatriz-cocev-stricagnolo-607318274)
