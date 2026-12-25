@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Testes unitários do TokenService.
@@ -76,10 +77,14 @@ class TokenServiceTest {
     }
 
     @Test
-    void deveGerarSegredoAleatorioQuandoNaoConfigurado() {
-        TokenService tokenService = new TokenService(new MovieWatchProperties());
-        String token = tokenService.issue(7L);
+    void deveFalharQuandoSegredoNaoConfigurado() {
+        assertThrows(IllegalStateException.class,
+                () -> new TokenService(new MovieWatchProperties()));
+    }
 
-        assertTrue(tokenService.verify(token).isPresent());
+    @Test
+    void deveFalharQuandoSegredoCurtoDemais() {
+        assertThrows(IllegalStateException.class,
+                () -> service("curto", 60));
     }
 }
