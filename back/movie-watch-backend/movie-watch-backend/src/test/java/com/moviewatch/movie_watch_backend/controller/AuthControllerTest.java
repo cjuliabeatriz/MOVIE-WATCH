@@ -4,6 +4,7 @@ import com.moviewatch.movie_watch_backend.dto.ForgotPasswordResponse;
 import com.moviewatch.movie_watch_backend.dto.LoginResponse;
 import com.moviewatch.movie_watch_backend.dto.MessageResponse;
 import com.moviewatch.movie_watch_backend.dto.UserResponse;
+import com.moviewatch.movie_watch_backend.security.TokenService;
 import com.moviewatch.movie_watch_backend.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private TokenService tokenService;
 
     @Test
     void registerDeveRetornar201() throws Exception {
