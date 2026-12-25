@@ -1,6 +1,7 @@
 package com.moviewatch.movie_watch_backend.controller;
 
 import com.moviewatch.movie_watch_backend.dto.ReviewResponse;
+import com.moviewatch.movie_watch_backend.security.TokenService;
 import com.moviewatch.movie_watch_backend.service.ReviewService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,9 @@ class ReviewControllerTest {
 
     @MockitoBean
     private ReviewService reviewService;
+
+    @MockitoBean
+    private TokenService tokenService;
 
     @BeforeEach
     void autenticar() {
