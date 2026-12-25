@@ -2,6 +2,7 @@ package com.moviewatch.movie_watch_backend.controller;
 
 import com.moviewatch.movie_watch_backend.dto.ExistsResponse;
 import com.moviewatch.movie_watch_backend.dto.FavoriteResponse;
+import com.moviewatch.movie_watch_backend.security.TokenService;
 import com.moviewatch.movie_watch_backend.service.FavoriteService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,9 @@ class FavoriteControllerTest {
 
     @MockitoBean
     private FavoriteService favoriteService;
+
+    @MockitoBean
+    private TokenService tokenService;
 
     @BeforeEach
     void autenticar() {
