@@ -25,7 +25,7 @@ services:
   # Backend Spring Boot
   backend:
     build:
-      context: ../back/movie-watch-backend/movie-watch-backend
+      context: ./back/movie-watch-backend/movie-watch-backend
       dockerfile: Dockerfile
     container_name: moviewatch-backend
     restart: unless-stopped
